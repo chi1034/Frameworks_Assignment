@@ -2,8 +2,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# Load the sample dataset
-df = pd.read_csv("metadata_sample_200.csv")
+# Load sample dataset
+df = pd.read_csv("metadata_sample.csv")
 
 print("Dataset shape:", df.shape)
 print(df.info())
@@ -14,19 +14,21 @@ df['publish_time'] = pd.to_datetime(df['publish_time'], errors='coerce')
 df['year'] = df['publish_time'].dt.year
 
 # Publications by year
-year_counts = df['year'].value_counts().sort_index()
-plt.figure(figsize=(8, 5))
-sns.barplot(x=year_counts.index, y=year_counts.values)
-plt.title("Publications by Year")
-plt.xlabel("Year")
-plt.ylabel("Number of Papers")
-plt.show()
+if df['year'].notna().sum() > 0:
+    year_counts = df['year'].value_counts().sort_index()
+    plt.figure(figsize=(8, 5))
+    sns.barplot(x=year_counts.index, y=year_counts.values)
+    plt.title("Publications by Year")
+    plt.xlabel("Year")
+    plt.ylabel("Number of Papers")
+    plt.show()
 
 # Top journals
-top_journals = df['journal'].value_counts().head(10)
-plt.figure(figsize=(10, 6))
-sns.barplot(y=top_journals.index, x=top_journals.values)
-plt.title("Top 10 Journals")
-plt.xlabel("Number of Papers")
-plt.ylabel("Journal")
-plt.show()
+if 'journal' in df.columns:
+    top_journals = df['journal'].value_counts().head(10)
+    plt.figure(figsize=(10, 6))
+    sns.barplot(y=top_journals.index, x=top_journals.values)
+    plt.title("Top 10 Journals")
+    plt.xlabel("Number of Papers")
+    plt.ylabel("Journal")
+    plt.show()

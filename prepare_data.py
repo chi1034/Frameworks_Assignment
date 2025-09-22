@@ -1,14 +1,27 @@
 import pandas as pd
+import random
+from faker import Faker
 
-# Load the local metadata.csv file
-df = pd.read_csv("metadata.csv")
+fake = Faker()
 
-print("Full dataset shape:", df.shape)
+# Sample journals and authors for variety
+journals = ["Nature", "Science", "The Lancet", "BMJ", "JAMA", "Cell", "NEJM", "PLOS ONE", "Virology Journal", "Frontiers in Medicine"]
+authors_list = ["John Smith", "Jane Doe", "Wei Zhang", "Carlos Lopez", "Amina Yusuf", "Priya Patel", "Igor Petrov", "Fatima Ali"]
 
-# Take a sample of 200 rows
-sample_df = df.sample(n=200, random_state=42)
-print("Sample dataset shape:", sample_df.shape)
+data = []
+for i in range(50):
+    title = f"COVID-19 Research Paper {i+1}: {fake.sentence(nb_words=6)}"
+    abstract = fake.paragraph(nb_sentences=3)
+    publish_time = fake.date_between(start_date="-5y", end_date="today")
+    journal = random.choice(journals)
+    authors = ", ".join(random.sample(authors_list, k=random.randint(1, 3)))
+    url = fake.url()
+    
+    data.append([title, abstract, publish_time, journal, authors, url])
 
-# Save to new CSV
-sample_df.to_csv("metadata_sample_200.csv", index=False)
-print("Saved metadata_sample_200.csv")
+# Create DataFrame
+df = pd.DataFrame(data, columns=["title", "abstract", "publish_time", "journal", "authors", "url"])
+
+# Save to CSV
+df.to_csv("metadata_sample.csv", index=False)
+print("✅ Synthetic dataset saved as metadata_sample.csv with 50 rows")
